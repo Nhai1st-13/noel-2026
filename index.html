@@ -316,12 +316,15 @@ void main(){
   p=mix(vec3((A.x-.5)*1.6,-1.6*A.y,(A.w-.5)),p,g);yw=sin(T*.5)*.35;p.y+=2.94;p+=vec3(cos(ph)*sqrt(1.-ct*ct),ct,sin(ph)*sqrt(1.-ct*ct))*uBoom*(.4+2.6*A.x);
   a=g*mix(.32,.8,K.y)*(.6+.5*tw);col=mix(cB,vec3(1.,.85,.9),K.y*.55);p=mix(p,gal,h);
  }else if(k<3.5){
-  float an=T*.12/K.y,c=cos(an),sn=sin(an);p=vec3(c*P.x-sn*P.z,P.y,sn*P.x+c*P.z);
-  a=uGround*(1.15-.5*K.y)*(.45+.8*tw)*(.7+.3*sin(K.y*24.));s=.0155;col=mix(cA,vec3(1.),.45*smoothstep(1.3,.3,K.y));
-  if(A.w>.985){star=1.;s=.11;a=1.3*uGround*pow(tw,5.);col=vec3(1.);}
+  // cùng nhịp với cây: bụi xoáy hạ xuống ở gốc rồi lan dần ra mép khi ngọn cây thành hình
+  float gk=ez(uForm*1.9-(K.y-.25)/1.35*.6-A.z*.3),an=T*.12/K.y+(1.-gk)*3.2,c=cos(an),sn=sin(an),gr=mix(.45,1.,gk);
+  p=vec3((c*P.x-sn*P.z)*gr,P.y+(.85+.25*sin(A.x*6.3))*pow(1.-gk,2.),(sn*P.x+c*P.z)*gr);
+  a=gk*(1.15-.5*K.y)*(.45+.8*tw)*(.7+.3*sin(K.y*24.));s=.0155;col=mix(cA,vec3(1.),.45*smoothstep(1.3,.3,K.y));
+  if(A.w>.985){star=1.;s=.11;a=1.3*gk*gk*pow(tw,5.);col=vec3(1.);}
  }else if(k<4.5){
   p.y=mod(P.y*1.3-T*(.13+.2*A.y),6.5)-2.;p.x+=sin(T*.3+A.x*20.)*.12;yw*=.25;
-  a=(.5+.45*K.y*(.6+.4*tw))*(.45+.55*uGround);s=.016+.036*A.z*A.z*A.z;col=mix(cA,vec3(1.),.75);
+  float tk=pow(tw,4.),fr=.45+.55*uGround;a=(.32+.25*K.y+.85*tk)*fr;s=(.0105+.016*A.z*A.z*A.z)*(1.+.3*tk);col=mix(cA,vec3(1.),.7+.3*tk);
+  if(A.w>.82){star=1.;s=.05+.035*A.z;a=(.12+1.25*tk)*fr;}
  }else{
   float age=T-A.x;s=.27*min(1.,age*3.)*(1.+1.4*exp(-age*4.))*(.88+.12*tw);a=.95;star=2.;
   col=K.y<.5?vec3(1.,.82,.5):K.y<1.5?cB:vec3(1.);col*=1.7;a*=1.-h;
@@ -410,7 +413,7 @@ function draw(){
   const p=progs.pt,u=p.u;gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE);
   bind(p,pb,9,['P',3],['A',4],['K',2]);gl.uniform4fv(u.V,V);gl.uniform4fv(u.C,C);
   const f=(n,x)=>gl.uniform1f(u[n],x);f('T',T);f('uOut',clamp((tl-.4)/2));f('uForm',clamp((tl-4)/2.9));f('uRib',ease(7.1,9.5,tl));f('uHeart',clamp((tl-9.6)/1.2));
-  f('uGround',ease(3.8,6.5,tl));f('uHold',hold);f('uBeat',beat);f('uPush',push);f('uBoom',boomAt<0?0:1.5*(1-Math.exp(-9*(T-boomAt)))*Math.exp(-1.5*(T-boomAt)));gl.uniform2fv(u.uTouch,touch);gl.uniform3fv(u.cA,colA);gl.uniform3fv(u.cB,colB);
+  f('uGround',ease(4,6.9,tl));f('uHold',hold);f('uBeat',beat);f('uPush',push);f('uBoom',boomAt<0?0:1.5*(1-Math.exp(-9*(T-boomAt)))*Math.exp(-1.5*(T-boomAt)));gl.uniform2fv(u.uTouch,touch);gl.uniform3fv(u.cA,colA);gl.uniform3fv(u.cB,colB);
   gl.drawArrays(gl.POINTS,0,BASE+Math.min(lit,MAXO));
   gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
   let src=scene;const bl=progs.blur;
